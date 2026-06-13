@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INMO360 — Bienes Raíces</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+    <style>
+        :root {
+            --g1: #1B4332; --g2: #476656; --g3: #8FB09B; --g4: #E2EDAF; --g5: #91A36F; --g6: #51523A;
+            --white: #ffffff; --bg: #F5F8F2; --bg2: #EBF0E5; --border: #C8D8BE;
+            --text: #1B2D20; --text2: #476656; --text3: #7A9882;
+            --radius: 10px; --shadow: 0 4px 15px rgba(27,67,50,.08);
+            --error: #bc4749; --success: #386641;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        
+        /* Flexbox en el body para empujar el footer hacia abajo */
+        body { background-color: var(--bg); color: var(--text); display: flex; flex-direction: column; min-height: 100vh; }
+
+        nav { background-color: var(--white); border-bottom: 2px solid var(--g1); padding: 1rem 2rem; position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow); }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-size: 1.5rem; font-weight: 800; color: var(--g1); cursor: pointer; display: flex; gap: 0.5rem; align-items: center; }
+        .nav-menu { display: flex; list-style: none; gap: 1.5rem; align-items: center; }
+        .nav-menu a { color: var(--text2); font-weight: 600; cursor: pointer; text-decoration: none; transition: color 0.2s; }
+        .nav-menu a:hover { color: var(--g1); }
+
+        .btn { background-color: var(--g1); color: var(--white); padding: 0.6rem 1.4rem; border-radius: var(--radius); border: none; font-weight: 600; cursor: pointer; display: inline-flex; gap: 0.5rem; align-items: center; text-decoration: none; transition: 0.2s; }
+        .btn:hover { background-color: var(--g2); transform: translateY(-1px); }
+        .btn-outline { background-color: transparent; border: 1px solid var(--border); color: var(--text2); }
+        .btn-outline:hover { background-color: var(--bg2); color: var(--g1); }
+
+        /* Contenido principal ocupa el espacio disponible */
+        main { max-width: 1200px; margin: 2.5rem auto; padding: 0 1.5rem; flex: 1; width: 100%; }
+        .screen { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        h2 { color: var(--g1); margin-bottom: 1.5rem; font-size: 1.8rem; }
+
+        .search-box { background-color: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.8rem; margin-bottom: 2rem; box-shadow: var(--shadow); }
+        .search-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-size: 0.85rem; font-weight: 700; color: var(--text2); text-transform: uppercase; }
+        .form-group select, .form-group input { padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); outline: none; background-color: var(--bg); transition: 0.2s; }
+        .form-group select:focus, .form-group input:focus { border-color: var(--g3); background-color: var(--white); }
+
+        .properties-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; }
+        .prop-card { background-color: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: 0.2s; }
+        .prop-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(27,67,50,.15); }
+        .prop-img-container { position: relative; height: 220px; background-color: var(--bg2); }
+        .prop-img { width: 100%; height: 100%; object-fit: cover; }
+        .prop-badge { position: absolute; top: 1rem; left: 1rem; background-color: var(--g4); color: var(--g6); padding: 0.4rem 1rem; border-radius: var(--radius); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; border: 1px solid var(--g5); }
+        .prop-content { padding: 1.5rem; }
+        .prop-price { font-size: 1.8rem; font-weight: 800; color: var(--g1); margin-bottom: 0.5rem; }
+        .prop-location { color: var(--text2); font-size: 0.95rem; font-weight: 600; margin-bottom: 1.2rem; display: flex; align-items: center; gap: 0.4rem; }
+        .prop-features { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 1rem; color: var(--text3); font-size: 0.9rem; font-weight: 600; }
+        .prop-features span { display: flex; align-items: center; gap: 0.4rem; }
+
+        .auth-container { max-width: 400px; margin: 4rem auto; background-color: var(--white); padding: 2.5rem; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); }
+
+        /* ESTILOS DEL FOOTER Y DOCUMENTOS */
+        footer { background-color: var(--white); border-top: 1px solid var(--border); padding: 3rem 1.5rem; text-align: center; margin-top: auto; }
+        .footer-docs { display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+
+        #toast { position: fixed; bottom: 2rem; right: 2rem; padding: 1rem 2rem; border-radius: var(--radius); color: var(--white); font-weight: 600; transform: translateY(120px); opacity: 0; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 2000; box-shadow: var(--shadow); }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast.success { background-color: var(--success); }
+        #toast.error { background-color: var(--error); }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-container">
+            <div class="brand" onclick="cambiarPantalla('screen-home')">
+                <i class="ti ti-building-community"></i> INMO360
+            </div>
+            
+            <ul id="menu-publico" class="nav-menu">
+                <li><a onclick="cambiarPantalla('screen-home')">Inicio</a></li>
+                <li><button class="btn" onclick="cambiarPantalla('screen-login')"><i class="ti ti-user-circle"></i> Portal Privado</button></li>
+            </ul>
+            
+            <ul id="menu-privado" class="nav-menu" style="display: none;">
+                </ul>
+        </div>
+    </nav>
+
+    <main>
+        
+        <section id="screen-home" class="screen active">
+            <h2>Propiedades Disponibles</h2>
+            <div id="contenedor-propiedades" class="properties-grid">
+                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: var(--white); border-radius: var(--radius); border: 1px dashed var(--border);">
+                    <i class="ti ti-lock" style="font-size: 3rem; color: var(--g3); margin-bottom: 1rem;"></i>
+                    <p style="color: var(--text2); font-weight: 600; font-size: 1.1rem;">Debes validar tu acceso para ver el portafolio inmobiliario.</p>
+                    <button class="btn" style="margin-top: 1rem;" onclick="cambiarPantalla('screen-login')">Ingresar ahora</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-buscar" class="screen">
+            <div class="search-box">
+                <h2 style="margin-bottom: 1rem; font-size: 1.5rem;"><i class="ti ti-adjustments-horizontal"></i> Parámetros de Búsqueda</h2>
+                <div class="search-grid">
+                    <div class="form-group">
+                        <label>ID Ciudad</label>
+                        <select id="filtro-ciudad">
+                            <option value="">Todas</option>
+                            <option value="1">1 - La Paz</option>
+                            <option value="2">2 - Cochabamba</option>
+                            <option value="3">3 - Santa Cruz</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>ID Categoría</label>
+                        <select id="filtro-categoria">
+                            <option value="">Todos los tipos</option>
+                            <option value="1">1 - Casa</option>
+                            <option value="2">2 - Departamento</option>
+                            <option value="3">3 - Terreno</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn" onclick="aplicarFiltros()"><i class="ti ti-search"></i> Buscar Propiedades</button>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem; color: var(--text2); font-weight: 600; font-size: 1.1rem;">
+                Resultados encontrados: <span id="contador-resultados" style="color: var(--g1); font-weight: 800; background: var(--g4); padding: 0.2rem 0.8rem; border-radius: 20px;">0</span>
+            </div>
+            
+            <div id="contenedor-busqueda" class="properties-grid"></div>
+        </section>
+
+        <section id="screen-login" class="screen">
+            <div class="auth-container">
+                <h2 style="text-align: center; margin-bottom: 2rem;">Acceso al Sistema</h2>
+                <form id="form-login">
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Correo Electrónico</label>
+                        <input type="email" id="login-correo" required placeholder="admin@inmo360.com">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 2rem;">
+                        <label>Contraseña</label>
+                        <input type="password" id="login-pass" required placeholder="••••••••">
+                    </div>
+                    <button type="submit" class="btn" style="width: 100%; justify-content: center; padding: 0.8rem; font-size: 1.1rem;">
+                        <i class="ti ti-login"></i> Entrar al Portal
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <h3 style="color: var(--g1); font-size: 1.4rem;">Documentación del Sistema</h3>
+        <p style="color: var(--text2); margin-top: 0.5rem;">Descarga los manuales operativos para el uso correcto de INMO360.</p>
+        
+      <div class="footer-docs">
+            <a href="./Manual_Tecnico.pdf" download="Manual_Tecnico_INMO360.pdf" target="_blank" class="btn btn-outline">
+                <i class="ti ti-file-code"></i> Manual Técnico
+            </a>
+            
+            <a href="./Manual_Usuario.pdf" download="Manual_Usuario_INMO360.pdf" target="_blank" class="btn btn-outline">
+                <i class="ti ti-file-user"></i> Manual de Usuario
+            </a>
+        </div>
+        
+        <p style="color: var(--text3); font-size: 0.85rem; margin-top: 2rem;">© 2026 INMO360 - Todos los derechos reservados</p>
+    </footer>
+
+    <div id="toast"></div>
+
+    <script src="api.js"></script>
+</body>
+</html>
